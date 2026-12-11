@@ -38,7 +38,3 @@ LightSafe operates on a decentralized peer-to-peer assistance model.
   * Map Safe Zones: Static pins are placed; real-time GPS clustering for safe zones is pending API integration.
 * **Not Implemented by Choice:** 
   * Paid Mentor Booking: Removed to focus strictly on emergency peer-to-peer assistance and wellness for the hackathon scope.
-
-## Judges Should Note
-* **Environment Setup:** You must create an `.env` file based on the provided `Example.env` and insert valid Firebase configuration keys for the database and chat features to function. 
-* **Anonymous Testing:** The app uses Firebase Anonymous Auth. If you uninstall and reinstall Expo Go, a new anonymous UID is generated, which will wipe your previous local test session context.
