@@ -1,5 +1,8 @@
 # LightSafe: Women-to-Women Instant Network (W2W-IN)
 
+MVP - https://light-safe-app.vercel.app/
+Website - https://lightsafe-w2w.netlify.app/
+
 ## Tech Stack Used
 * **Frontend:** React Native, Expo, React Navigation
 * **Backend as a Service:** Google Firebase (Firestore, Firebase Anonymous Auth)
