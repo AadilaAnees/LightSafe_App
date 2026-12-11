@@ -1,7 +1,5 @@
 # LightSafe: Women-to-Women Instant Network (W2W-IN)
 
-**Video Submission Link:** https://youtu.be/knQV4yhJR8g
-
 ## Tech Stack Used
 * **Frontend:** React Native, Expo, React Navigation
 * **Backend as a Service:** Google Firebase (Firestore, Firebase Anonymous Auth)
