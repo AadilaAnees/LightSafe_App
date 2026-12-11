@@ -1,5 +1,5 @@
-import { initializeApp } from "firebase/app";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "firebase/auth";
+import { initializeApp, getApps } from "firebase/app";
+import { getAuth, signInAnonymously } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
@@ -11,15 +11,51 @@ const firebaseConfig = {
   appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
 };
 
-const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
-export const db = getFirestore(app);
-
-// Sign in anonymously on startup so every device gets a stable UID.
-// This is idempotent — if already signed in it resolves immediately.
-signInAnonymously(auth).catch((err) =>
-  console.warn("Anonymous sign-in failed:", err.message)
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey &&
+  firebaseConfig.apiKey !== "your_api_key_here" &&
+  !firebaseConfig.apiKey.includes("your_")
 );
 
-/** Returns the current user's UID, or null if not yet authenticated. */
-export const getUID = () => auth.currentUser?.uid ?? null;
+let app = null;
+let authInstance = null;
+let dbInstance = null;
+
+// Per-session fallback UID so two devices without Firebase Auth UID still stay distinct
+const sessionFallbackUid =
+  "anon_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now().toString(36);
+
+if (isFirebaseConfigured) {
+  try {
+    app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+    authInstance = getAuth(app);
+    dbInstance = getFirestore(app);
+
+    signInAnonymously(authInstance).catch((err) =>
+      console.warn("[Firebase] Anonymous sign-in warning:", err.message)
+    );
+  } catch (error) {
+    console.warn("[Firebase] Initialization error:", error.message);
+  }
+} else {
+  console.log(
+    "[Firebase] EXPO_PUBLIC_FIREBASE_API_KEY is not configured in .env. Running in offline/demo mode."
+  );
+}
+
+const fallbackAuth = {
+  currentUser: { uid: sessionFallbackUid, isAnonymous: true },
+  signOut: async () => {},
+  onAuthStateChanged: (cb) => {
+    if (typeof cb === "function") {
+      cb({ uid: sessionFallbackUid, isAnonymous: true });
+    }
+    return () => {};
+  },
+};
+
+export const auth = authInstance || fallbackAuth;
+export const db = dbInstance;
+
+/** Returns the current user's UID, or a unique per-session fallback UID. */
+export const getUID = () => auth?.currentUser?.uid ?? sessionFallbackUid;

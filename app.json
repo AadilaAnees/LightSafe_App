@@ -23,11 +23,22 @@
       "name": "LightSafe",
       "shortName": "LightSafe",
       "description": "Peer-to-peer menstrual safety assistance app",
-      "themeColor": "#D44D5C",
+      "themeColor": "#E0428C",
       "backgroundColor": "#FAF9F6",
       "display": "standalone",
       "orientation": "portrait"
-    }
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#E0428C"
+        }
+      ],
+      "expo-font"
+    ]
   }
 }
-

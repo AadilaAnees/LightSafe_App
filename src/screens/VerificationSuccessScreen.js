@@ -1,54 +1,206 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, ScrollView } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import React, { useEffect, useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  ActivityIndicator,
+} from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { auth, db, isFirebaseConfigured } from '../services/firebase';
+import colors from '../theme/colors';
 
-export default function VerificationSuccessScreen({ navigation }) {
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPw, setConfirmPw] = useState('');
+export default function VerificationSuccessScreen({ navigation, route }) {
+  const insets = useSafeAreaInsets();
+  const { email, password, phone, nic } = route?.params || {};
+  const [savingAccount, setSavingAccount] = useState(false);
 
-  const handleNext = () => {
-    if (!username || !email || !password || !confirmPw) {
-      Alert.alert("Missing Fields", "Please complete all fields.");
-      return;
-    }
-    if (password !== confirmPw) {
-      Alert.alert("Password Mismatch", "Passwords do not match.");
-      return;
-    }
-    navigation.navigate('PrivacyConcern');
+  useEffect(() => {
+    if (!isFirebaseConfigured || !db || !email || !password) return;
+
+    let cancelled = false;
+    (async () => {
+      setSavingAccount(true);
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        if (!cancelled && cred?.user?.uid) {
+          await setDoc(
+            doc(db, 'users', cred.user.uid),
+            {
+              email,
+              phone: phone || '',
+              nic: nic || '',
+              verified: true,
+              createdAt: serverTimestamp(),
+            },
+            { merge: true }
+          );
+        }
+      } catch (err) {
+        // Ignore if email already exists during repeated testing
+        console.warn('Account registration sync notice:', err.message);
+      } finally {
+        if (!cancelled) setSavingAccount(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [email, password, phone, nic]);
+
+  const handleGoHome = () => {
+    navigation.replace('MainTabs');
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 40 }}>
-      <View style={styles.badgeRow}>
-        <Ionicons name="checkmark-circle" size={28} color="#10B981" />
-        <Text style={styles.badgeTxt}>Face Scan Verified</Text>
-      </View>
+    <View style={[styles.container, { paddingTop: insets.top + 12 }]}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingBottom: Math.max(insets.bottom + 16, 24) },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <Text style={styles.kicker}>LIGHTSAFE / VERIFIED</Text>
 
-      <Text style={styles.title}>Create Credentials</Text>
-      <Text style={styles.sub}>Set up your login details to secure your account.</Text>
+        <Text style={styles.title}>You are verified</Text>
+        <Text style={styles.subtitle}>
+          Welcome, sister. You are ready to request or offer help.
+        </Text>
 
-      <TextInput style={styles.input} placeholder="Choose Username" placeholderTextColor="#9CA3AF" value={username} onChangeText={setUsername} />
-      <TextInput style={styles.input} placeholder="Email Address" placeholderTextColor="#9CA3AF" keyboardType="email-address" value={email} onChangeText={setEmail} />
-      <TextInput style={styles.input} placeholder="Password" placeholderTextColor="#9CA3AF" secureTextEntry value={password} onChangeText={setPassword} />
-      <TextInput style={styles.input} placeholder="Confirm Password" placeholderTextColor="#9CA3AF" secureTextEntry value={confirmPw} onChangeText={setConfirmPw} />
+        <View style={styles.graphicContainer}>
+          <View style={styles.checkCircle}>
+            <Svg width={46} height={46} viewBox="0 0 24 24" fill="none">
+              <Path
+                d="M 4 12 L 9.5 17.5 L 20 6.5"
+                stroke={colors.nearBlack}
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </Svg>
+          </View>
+        </View>
 
-      <TouchableOpacity style={styles.btn} onPress={handleNext}>
-        <Text style={styles.btnTxt}>Next: Privacy & Terms ➔</Text>
-      </TouchableOpacity>
-    </ScrollView>
+        <View style={styles.calloutCard}>
+          <Text style={styles.calloutTitle}>Your identity stays private.</Text>
+          <Text style={styles.calloutBody}>
+            Choose when you are available to help.{'\n'}
+            Request help whenever you need it.
+          </Text>
+        </View>
+
+        <View style={{ flex: 1, minHeight: 40 }} />
+
+        <View style={styles.buttonContainer}>
+          <TouchableOpacity
+            style={styles.primaryBtn}
+            activeOpacity={0.85}
+            onPress={handleGoHome}
+            disabled={savingAccount}
+          >
+            {savingAccount ? (
+              <ActivityIndicator color={colors.nearBlack} />
+            ) : (
+              <Text style={styles.primaryBtnText}>Go to Home</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#FAF9F6', padding: 25, paddingTop: 60 },
-  badgeRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-  badgeTxt: { marginLeft: 8, color: '#10B981', fontWeight: 'bold', fontSize: 14 },
-  title: { fontSize: 26, fontWeight: 'bold', color: '#1F2937' },
-  sub: { fontSize: 13, color: '#6B7280', marginBottom: 25, marginTop: 4 },
-  input: { backgroundColor: 'white', borderWidth: 1, borderColor: '#E5E7EB', borderRadius: 14, paddingHorizontal: 15, height: 52, marginBottom: 15, color: '#1F2937' },
-  btn: { backgroundColor: '#D44D5C', height: 52, borderRadius: 14, justifyContent: 'center', alignItems: 'center', marginTop: 10 },
-  btnTxt: { color: 'white', fontWeight: 'bold', fontSize: 15 }
+  container: {
+    flex: 1,
+    backgroundColor: colors.canvas,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 22,
+  },
+  kicker: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.mutedText,
+    letterSpacing: 1,
+    marginBottom: 8,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: colors.nearBlack,
+    letterSpacing: -0.4,
+    lineHeight: 34,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: colors.mutedText,
+    marginTop: 6,
+    marginBottom: 24,
+    lineHeight: 20,
+  },
+  graphicContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 24,
+  },
+  checkCircle: {
+    width: 136,
+    height: 136,
+    borderRadius: 68,
+    backgroundColor: colors.brandPink,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: colors.brandPink,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+  calloutCard: {
+    backgroundColor: colors.palePink,
+    borderRadius: 20,
+    padding: 22,
+    marginVertical: 12,
+  },
+  calloutTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: colors.nearBlack,
+    marginBottom: 10,
+  },
+  calloutBody: {
+    fontSize: 14,
+    color: colors.mutedText,
+    lineHeight: 22,
+    fontWeight: '400',
+  },
+  buttonContainer: {
+    width: '100%',
+    marginTop: 'auto',
+  },
+  primaryBtn: {
+    backgroundColor: colors.brandPink,
+    height: 54,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: colors.brandPink,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  primaryBtnText: {
+    color: colors.nearBlack,
+    fontSize: 16,
+    fontWeight: '700',
+  },
 });

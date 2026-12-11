@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function PrivacyConcernScreen({ navigation }) {
@@ -9,6 +9,19 @@ export default function PrivacyConcernScreen({ navigation }) {
 
   const canRegister = isAge16 && agreedTerms;
 
+  const handleRegister = () => {
+    Alert.alert(
+      "Registration Complete!",
+      "Your identity is verified. You are now part of our trusted sisterhood network. Please log in with your credentials.",
+      [
+        {
+          text: "Proceed to Login",
+          onPress: () => navigation.replace('Login'),
+        },
+      ]
+    );
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.stepHeader}>Final Step</Text>
@@ -17,13 +30,13 @@ export default function PrivacyConcernScreen({ navigation }) {
 
       {/* Checkbox 1 */}
       <TouchableOpacity style={styles.checkRow} onPress={() => setIsAge16(!isAge16)}>
-        <Ionicons name={isAge16 ? "checkbox" : "square-outline"} size={24} color={isAge16 ? "#D44D5C" : "#9CA3AF"} />
+        <Ionicons name={isAge16 ? "checkbox" : "square-outline"} size={24} color={isAge16 ? "#E0428C" : "#9CA3AF"} />
         <Text style={styles.checkTxt}>I confirm that I am over 16 years of age.</Text>
       </TouchableOpacity>
 
       {/* Checkbox 2 */}
       <TouchableOpacity style={styles.checkRow} onPress={() => setAgreedTerms(!agreedTerms)}>
-        <Ionicons name={agreedTerms ? "checkbox" : "square-outline"} size={24} color={agreedTerms ? "#D44D5C" : "#9CA3AF"} />
+        <Ionicons name={agreedTerms ? "checkbox" : "square-outline"} size={24} color={agreedTerms ? "#E0428C" : "#9CA3AF"} />
         <Text style={styles.checkTxt}>I agree to the Terms, Conditions, and Privacy Policies.</Text>
       </TouchableOpacity>
 
@@ -36,7 +49,7 @@ export default function PrivacyConcernScreen({ navigation }) {
       <TouchableOpacity 
         style={[styles.btn, !canRegister && styles.btnDisabled]} 
         disabled={!canRegister}
-        onPress={() => navigation.navigate('Welcome')}
+        onPress={handleRegister}
       >
         <Text style={styles.btnTxt}>Register Account</Text>
       </TouchableOpacity>
@@ -61,7 +74,7 @@ export default function PrivacyConcernScreen({ navigation }) {
               {"\n\n"}
               <Text style={styles.boldHead}>Privacy and Data Protection</Text>{"\n"}
               • Your personal data (name, NIC, and phone number) is used only for verification and security.{"\n"}
-              • Location data is shared in a limited, approximate way to find nearby users — your exact location is never revealed.{"\n"}
+              • Location data is shared only with your matched sister during an active request so you can meet safely.{"\n"}
               • Photos or verification data used for face recognition are stored securely and never shared.{"\n"}
               • Chats are temporary and automatically deleted after completion.
               {"\n\n"}
@@ -85,13 +98,13 @@ export default function PrivacyConcernScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FAF9F6', padding: 25, paddingTop: 60 },
-  stepHeader: { fontSize: 12, fontWeight: 'bold', color: '#D44D5C' },
+  stepHeader: { fontSize: 12, fontWeight: 'bold', color: '#E0428C' },
   title: { fontSize: 26, fontWeight: 'bold', color: '#1F2937', marginTop: 4 },
   sub: { fontSize: 13, color: '#6B7280', marginBottom: 30, marginTop: 4 },
   checkRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 18 },
   checkTxt: { marginLeft: 12, fontSize: 14, color: '#374151', flex: 1 },
-  readTermsLink: { color: '#D44D5C', fontWeight: 'bold', fontSize: 14, textDecorationLine: 'underline' },
-  btn: { backgroundColor: '#D44D5C', height: 52, borderRadius: 14, justifyContent: 'center', alignItems: 'center', marginTop: 35 },
+  readTermsLink: { color: '#E0428C', fontWeight: 'bold', fontSize: 14, textDecorationLine: 'underline' },
+  btn: { backgroundColor: '#E0428C', height: 52, borderRadius: 14, justifyContent: 'center', alignItems: 'center', marginTop: 35 },
   btnDisabled: { backgroundColor: '#9CA3AF' },
   btnTxt: { color: 'white', fontWeight: 'bold', fontSize: 15 },
   modalBg: { flex: 1, backgroundColor: '#FAF9F6' },

@@ -4,11 +4,27 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { auth } from '../services/firebase';
 
 export default function SettingsScreen({ navigation }) {
+  const userEmail = auth?.currentUser?.email || 'Verified Sister';
+  const avatarLetter = userEmail.charAt(0).toUpperCase();
 
   const handleLogout = () => {
     Alert.alert("Log Out", "Are you sure you want to log out?", [
       { text: "Cancel", style: "cancel" },
-      { text: "Log Out", style: "destructive", onPress: () => auth.signOut() }
+      {
+        text: "Log Out",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await auth.signOut();
+          } catch (e) {
+            // Ignore signOut notice
+          }
+          navigation.reset({
+            index: 0,
+            routes: [{ name: 'Welcome' }],
+          });
+        },
+      },
     ]);
   };
 
@@ -33,11 +49,11 @@ export default function SettingsScreen({ navigation }) {
       {/* User Card */}
       <View style={styles.userCard}>
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>H</Text>
+          <Text style={styles.avatarText}>{avatarLetter}</Text>
         </View>
         <View>
-          <Text style={styles.userName}>Hiruni Perera</Text>
-          <Text style={styles.userEmail}>hiruni@gmail.com</Text>
+          <Text style={styles.userName}>Verified Sister</Text>
+          <Text style={styles.userEmail}>{userEmail}</Text>
         </View>
       </View>
 

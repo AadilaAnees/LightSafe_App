@@ -1,43 +1,47 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, StyleSheet, Image, Dimensions } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 
 export default function SplashScreen({ navigation }) {
   useEffect(() => {
     const timer = setTimeout(() => {
-      navigation.replace('Login');
+      navigation.replace('Welcome');
     }, 2500);
     return () => clearTimeout(timer);
   }, [navigation]);
 
   return (
     <View style={styles.container}>
-      <Image
-        source={require('../../assets/logo.png')}
-        style={styles.logo}
-        resizeMode="contain"
-      />
-      <Text style={styles.tagline}>Commence • Connect • Care</Text>
+      <StatusBar style="light" backgroundColor="#E0428C" translucent />
+      <View style={styles.logoWrapper}>
+        <Image
+          source={require('../../assets/logo_transparent.png')}
+          style={styles.logo}
+          resizeMode="contain"
+        />
+      </View>
     </View>
   );
 }
 
+const { width } = Dimensions.get('window');
+const LOGO_WIDTH = Math.min(width * 0.62, 260);
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#E0428C',
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
+  },
+  logoWrapper: {
+    width: LOGO_WIDTH,
+    height: LOGO_WIDTH * (1316 / 990),
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   logo: {
-    width: 220,
-    height: 220,
+    width: '100%',
+    height: '100%',
   },
-  tagline: {
-    fontSize: 13,
-    color: '#8B6B78',
-    marginTop: 15,
-    letterSpacing: 1.2,
-    fontWeight: '500',
-  },
-});
+});
